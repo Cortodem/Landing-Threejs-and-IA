@@ -264,13 +264,13 @@
                     <section class="premios-grid">`;
 
             infoPremios.forEach(premio => {
-                contenidosInfo.premios += `<article class="card premio-card" style="background-image: linear-gradient(rgba(20, 22, 26, 0.68), rgba(14, 15, 18, 0.88)), url('${premio.imgCasa}'); background-size: cover; background-position: center;">
-                    <img src="${premio.imgUser}" alt="Premio anual ${premio.nombre}" />
-                    <div>
+                contenidosInfo.premios += `<article class="card jefe-card" style="background-image: linear-gradient(rgba(20, 22, 26, 0.68), rgba(14, 15, 18, 0.88)), url('${premio.imgCasa}'); background-size: cover; background-position: center;">
+                    <img src="${premio.imgUser}" alt="${premio.nombre}" />
+                    <h2>
+                        <span>${premio.casa}</span>
                         <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${premio.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${premio.nombre}</a>
-                        <br />
-                        <a href="https://harrypotterhead.com/foro/index.php?action=pm;sa=send;u=${premio.user}" title="Enviar mensaje" target="_blank" rel="noopener noreferrer">Enviar mensaje</a>
-                    </div>
+                    </h2>
+                    <a href="https://harrypotterhead.com/foro/index.php?action=pm;sa=send;u=${premio.user}" title="Enviar mensaje" target="_blank" rel="noopener noreferrer">Enviar mensaje</a>
                 </article>`;
             });
 
