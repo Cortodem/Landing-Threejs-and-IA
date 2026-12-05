@@ -36,26 +36,6 @@ const starsMaterial = new THREE.PointsMaterial({
 const starField = new THREE.Points(starsGeometry, starsMaterial);
 scene.add(starField);
 
-// 1.2 NUEVA IMPLEMENTACIÓN: Añadir receptor de audio (AudioListener) a la cámara
-const listener = new THREE.AudioListener();
-camera.add(listener);
-
-// Crear una fuente de sonido global (no posicional para el scroll de interfaz)
-const sonidoScroll = new THREE.Audio(listener);
-const audioLoader = new THREE.AudioLoader();
-
-// Carga el archivo de sonido (reemplaza por la ruta de tu archivo de sonido corto)
-audioLoader.load('assets/sounds/wind-effect.mp3', function(buffer) {
-    sonidoScroll.setBuffer(buffer);
-    sonidoScroll.setVolume(0.15); // Un volumen bajo (15%) evita que resulte molesto
-}, 
-// Callback opcional de progreso
-undefined,
-// Callback en caso de error
-function(err) {
-    console.warn("No se pudo cargar el archivo de audio. Asegúrate de tener un archivo válido en la ruta especificada.", err);
-});
-
 const renderSound = new THREE.WebGLRenderer({ alpha: true, antialias: true });
 renderSound.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderSound.domElement);
