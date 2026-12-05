@@ -117,7 +117,6 @@
         globalThis.contenidosInfo = contenidosInfo;
 
         let currentSlideClases = 0;
-        let currentSlidePersonal = 0;
         let clasesPageIndex = 0;
         let clasesPageCount = 0;
         let clasesCarousel = null;
@@ -231,11 +230,6 @@
             });
             contenidosInfo.personal += `</div>
                     </section>
-                    <div class="flex">
-                        <div class="slider prev" id="prevP" aria-label="Anterior">‹</div>
-                        <div class="dots" id="dots"></div>
-                        <div class="slider next" id="nextP" aria-label="Siguiente">›</div>
-                    </div>
                 </div>
             </section>`;
 
@@ -306,9 +300,6 @@
         const prevCBtn = document.getElementById('prevC');
         const nextCBtn = document.getElementById('nextC');
 
-        const prevPBtn = document.getElementById('prevP');
-        const nextPBtn = document.getElementById('nextP');
-
         nextCBtn.addEventListener('click', () => {
             clasesPageIndex = Math.min(clasesPageCount - 1, clasesPageIndex + 1);
             scrollClasesPage(clasesPageIndex);
@@ -317,25 +308,6 @@
             clasesPageIndex = Math.max(0, clasesPageIndex - 1);
             scrollClasesPage(clasesPageIndex);
         });
-
-        nextPBtn.addEventListener('click', () => {
-            currentSlidePersonal += 1 / 9;
-            currentSlidePersonal = Math.min(currentSlidePersonal, 1);
-            moverSlider(currentSlidePersonal, document.querySelector('.personal'));
-        });
-        prevPBtn.addEventListener('click', () => {
-            currentSlidePersonal -= 1 / 9;
-            currentSlidePersonal = Math.max(currentSlidePersonal, -0);
-            moverSlider(currentSlidePersonal, document.querySelector('.personal'));
-        });
-
-        globalThis.moverSlider = (objective, contenedor) => {
-            contenedor.scrollTo({
-                left: objective * (contenedor.scrollWidth - contenedor.clientWidth),
-                behavior: 'smooth'
-            });
-        };
-
 
         // --- Particles background for info panel ---
         let particleCanvas = null;

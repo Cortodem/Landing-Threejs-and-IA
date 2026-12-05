@@ -159,8 +159,7 @@ nav button:focus-visible {
     padding-top: 1rem;
 }
 
-.profesores,
-.personal {
+.profesores {
     width: 100%;
     display: flex;
     gap: 1rem;
@@ -172,17 +171,29 @@ nav button:focus-visible {
     scrollbar-width: none; /* hide scrollbar in Firefox */
 }
 
-.profesores::-webkit-scrollbar,
-.personal::-webkit-scrollbar {
+.profesores::-webkit-scrollbar {
     display: none; /* hide scrollbar in WebKit browsers */
 }
 
-.profesores > div,
-.personal > div {
+.profesores > div {
     flex: 0 0 calc((100% - 2rem) / 3);
     display: flex;
     scroll-snap-align: start;
     width: 0px;
+}
+
+.personal {
+    padding: 1rem;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 3rem;
+    row-gap: 2rem;
+}
+
+.personal > div {
+    min-width: 0;
+    display: flex;
 }
 
 .profesores > div:hover,
@@ -190,11 +201,6 @@ nav button:focus-visible {
 .personal > div:hover,
 .personal > div:focus {
     transform: translateY(-2px);
-}
-
-.personal {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
 }
 
 .jefes-grid {
