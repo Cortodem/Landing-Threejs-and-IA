@@ -49,6 +49,17 @@ canvas {
     z-index: 1;
 }
 
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    color: #fff;
+    z-index: 9999;
+}
+
 nav {
     position: fixed;
     top: 50%;
@@ -59,6 +70,13 @@ nav {
     gap: 0.75rem;
     z-index: 2;
     pointer-events: auto;
+}
+
+.department-nav {
+    top: 50%;
+    left: 20px;
+    flex-direction: column;
+    gap: 0.5em;
 }
 
 nav button {
@@ -118,7 +136,7 @@ nav button:focus-visible {
 
 .info .close-button button {
     border-radius: 999px;
-    padding: 0.8rem;
+    padding: 10px;
     width: 48px;
     height: 48px;
     background: rgba(20, 22, 26, 0.85);

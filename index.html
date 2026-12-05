@@ -4,22 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <title>Colegio departamentos Hogwarts</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div id="loading-screen"
-        style="position: fixed; width: 100%; height: 100%; background: #000; color: white; display: flex; align-items: center; justify-content: center; z-index: 9999;">
+    <div id="loading-screen" class="loading-screen">
         <h1 id="progress-text">Cargando: 0%</h1>
     </div>
 
     <header class="header">
-        <nav style="display: flex; flex-direction: column; gap: .5em; position: fixed; top: 50%; left: 20px;">
-            <button onclick="irAObjeto('clases')">Clases</button>
-            <button onclick="irAObjeto('jefes')">Jefes de las casas</button>
-            <button onclick="irAObjeto('personal')">Personal</button>
-            <button onclick="irAObjeto('premios')">Premios anuales</button>
+        <nav class="department-nav" aria-label="Navegación por departamentos">
+            <button type="button" data-department-nav="clases">Clases</button>
+            <button type="button" data-department-nav="jefes">Jefes de las casas</button>
+            <button type="button" data-department-nav="personal">Personal</button>
+            <button type="button" data-department-nav="premios">Premios anuales</button>
         </nav>
     </header>
 
@@ -33,380 +31,33 @@
                 <section id="premios" class="department hidden"></section>
             </div>
 
-            <div class="close-button"><button onclick="closeInfo()" style="padding: 10px;"><svg
-                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            <div class="close-button">
+                <button type="button" data-action="close-info" aria-label="Cerrar información">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="icon icon-tabler icons-tabler-outline icon-tabler-x">
+                        aria-hidden="true" class="icon icon-tabler icons-tabler-outline icon-tabler-x">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                         <path d="M18 6l-12 12" />
                         <path d="M6 6l12 12" />
-                    </svg></button></div>
+                    </svg>
+                </button>
+            </div>
         </section>
     </main>
 
     <script type="importmap">
-    {
-    "imports": {
-        "three": "https://unpkg.com/three@0.162.0/build/three.module.js",
-        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
-        "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
-    }
-    }
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.162.0/build/three.module.js",
+                "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+                "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+            }
+        }
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="module" src="ui.js"></script>
     <script type="module" src="main.js"></script>
-    <script type="module">
-        const respuestaSecciones = await fetch('./secciones.json');
-        if (!respuestaSecciones.ok) {
-            throw new Error(`No se pudo cargar secciones.json: ${respuestaSecciones.status}`);
-        }
-        const {
-            clases: infoClases,
-            personal: infoPersonal,
-            jefes: infoJefes,
-            premios: infoPremios
-        } = await respuestaSecciones.json();
-
-        // Mover scroll al objeto más cercano considerando la posición actual de la cámara
-        globalThis.irAObjeto = (id) => {
-            console.log("irAObjeto ejecutado con id: " + id);
-
-            const vueltasTotales = 40;
-            const fasesPuertas = {
-                clases: 0.0,
-                jefes: 0.25,
-                personal: 0.50,
-                premios: 0.75
-            };
-
-            const faseObjetivo = fasesPuertas[id];
-            if (faseObjetivo === undefined) return;
-
-            const maxScroll = document.body.scrollHeight - window.innerHeight;
-            if (maxScroll <= 0) return;
-
-            const scrollActual = window.scrollY || window.pageYOffset || 0;
-            const progresoActual = scrollActual / maxScroll;
-            const vueltaActual = progresoActual * vueltasTotales;
-            const faseActual = ((vueltaActual % 1) + 1) % 1;
-
-            let deltaFase = faseObjetivo - faseActual;
-
-            if (deltaFase > 0.5) {
-                deltaFase -= 1.0;
-            } else if (deltaFase < -0.5) {
-                deltaFase += 1.0;
-            }
-
-            const vueltaDestino = vueltaActual + deltaFase;
-            const progresoDestino = Math.max(0, Math.min(1, vueltaDestino / vueltasTotales));
-
-            window.scrollTo({
-                top: progresoDestino * maxScroll,
-                behavior: 'smooth'
-            });
-        };
-
-        let contenidosInfo = {
-            'clases': ``,
-            'personal': ``,
-            'jefes': ``,
-            'premios': ``
-        };
-        globalThis.contenidosInfo = contenidosInfo;
-
-        let currentSlideClases = 0;
-        let clasesPageIndex = 0;
-        let clasesPageCount = 0;
-        let clasesCarousel = null;
-        let clasesDots = null;
-
-        const infoElement = document.querySelector('.info');
-
-        const renderClasesDots = () => {
-            if (!clasesDots) return;
-            clasesDots.innerHTML = '';
-            for (let i = 0; i < clasesPageCount; i += 1) {
-                const dot = document.createElement('button');
-                dot.type = 'button';
-                dot.className = 'dot';
-                dot.setAttribute('aria-label', `Página ${i + 1}`);
-                dot.addEventListener('click', () => {
-                    clasesPageIndex = i;
-                    scrollClasesPage(i);
-                });
-                clasesDots.appendChild(dot);
-            }
-        };
-
-        const updateClasesDots = () => {
-            if (!clasesDots) return;
-            clasesDots.querySelectorAll('.dot').forEach((dot, index) => {
-                dot.classList.toggle('active', index === clasesPageIndex);
-            });
-        };
-
-        const scrollClasesPage = (page) => {
-            if (!clasesCarousel) return;
-            clasesCarousel.scrollTo({
-                left: page * clasesCarousel.clientWidth,
-                behavior: 'smooth'
-            });
-            updateClasesDots();
-        };
-
-        function closeInfo() {
-            if (infoElement) {
-                infoElement.classList.add('close');
-                document.querySelector('.open').classList.replace('open', 'hidden');
-                stopParticles();
-            }
-        };
-        globalThis.closeInfo = closeInfo;
-
-        (function writeInfo() {
-            contenidosInfo.clases = `<section>
-            <section class="section-prof">
-                <div>
-                    <div>
-                        <span>CLASES</span>
-                    </div>
-                    <section>
-                        <div class="profesores">`;
-
-            infoClases.forEach(clase => {
-                contenidosInfo.clases += `
-                    <div>
-                        <article class="card">
-                            <div>
-                                <div>
-                                    <img src="${clase.img}" />
-                                </div>
-                            </div>
-                            <h2><span>${clase.nombre}</span><strong>${clase.asignatura}<img src="${clase.img}"/></strong></h2>
-                            <a>
-                                <i></i>
-                            </a>
-                            <div>
-                                <h4>${clase.clase}</h4>
-                                <a target="_blank"
-                                    href="${clase.claseLink}">Ir
-                                    a clase</a>
-                            </div>
-                        </article>
-                    </div>`;
-            });
-
-            contenidosInfo.clases += `
-                        </div>
-                    </section>
-                    <div class="flex">
-                        <div class="slider prev" id="prevC" aria-label="Anterior">‹</div>
-                        <div class="dots" id="dotsC"></div>
-                        <div class="slider next" id="nextC" aria-label="Siguiente">›</div>
-                    </div>
-                </div>
-            </section>
-</section > `;
-
-            contenidosInfo.personal = `<section class="section-prof">
-                <div>
-                    <div><span>PERSONAL</span></div>
-                    <section>
-                        <div class="personal">`;
-
-            infoPersonal.forEach(personal => {
-                contenidosInfo.personal += `<div>
-                    <article class="card">
-                        <img src="${personal.img}" alt="${personal.nombre}" />
-                        <h2>
-                            <span>${personal.cargo}</span>
-                            <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${personal.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${personal.nombre}</a>
-                        </h2>
-                        <a href="https://harrypotterhead.com/foro/index.php?action=pm;sa=send;u=${personal.user}" title="Enviar mensaje" target="_blank" rel="noopener noreferrer">Enviar mensaje</a>
-                    </article>
-                </div>`;
-            });
-            contenidosInfo.personal += `</div>
-                    </section>
-                </div>
-            </section>`;
-
-            contenidosInfo.jefes = `<section class="section-prof">
-                <div>
-                    <div><span>JEFES DE CASA</span></div>
-                    <section class="jefes-grid">`;
-
-            infoJefes.forEach(jefe => {
-                contenidosInfo.jefes += `<article class="card jefe-card" style="background-image: linear-gradient(rgba(20, 22, 26, 0.68), rgba(14, 15, 18, 0.88)), url('${jefe.imgCasa}'); background-size: cover; background-position: center;">
-                    <img src="${jefe.imgUser}" alt="Casa ${jefe.nombre}" />
-                    <h2>
-                        <span>${jefe.casa}</span>
-                        <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${jefe.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${jefe.nombre}</a>
-                    </h2>
-                    <a href="https://harrypotterhead.com/foro/index.php?action=pm;sa=send;u=${jefe.user}" title="Enviar mensaje" target="_blank" rel="noopener noreferrer">Enviar mensaje</a>
-                </article>`;
-            });
-            contenidosInfo.jefes += `</section>
-                </div>
-            </section>`;
-
-            contenidosInfo.premios = `<section class="section-prof">
-                <div>
-                    <div><span>PREMIOS ANUALES</span></div>
-                    <section class="premios-grid">`;
-
-            infoPremios.forEach(premio => {
-                contenidosInfo.premios += `<article class="card jefe-card" style="background-image: linear-gradient(rgba(20, 22, 26, 0.68), rgba(14, 15, 18, 0.88)), url('${premio.imgCasa}'); background-size: cover; background-position: center;">
-                    <img src="${premio.imgUser}" alt="${premio.nombre}" />
-                    <h2>
-                        <span>${premio.casa}</span>
-                        <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${premio.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${premio.nombre}</a>
-                    </h2>
-                    <a href="https://harrypotterhead.com/foro/index.php?action=pm;sa=send;u=${premio.user}" title="Enviar mensaje" target="_blank" rel="noopener noreferrer">Enviar mensaje</a>
-                </article>`;
-            });
-
-            contenidosInfo.premios += `</section>
-                </div>
-            </section>`;
-
-            document.querySelector('#clases').innerHTML = contenidosInfo['clases'];
-
-            clasesCarousel = document.querySelector('#clases .profesores');
-            clasesDots = document.querySelector('#dotsC');
-            const clasesItems = clasesCarousel ? clasesCarousel.querySelectorAll(':scope > div') : [];
-            clasesPageCount = Math.max(1, Math.ceil(clasesItems.length / 3));
-            renderClasesDots();
-            updateClasesDots();
-
-            document.querySelector('#personal').innerHTML = contenidosInfo['personal'];
-
-            document.querySelector('#jefes').innerHTML = contenidosInfo['jefes'];
-
-            document.querySelector('#premios').innerHTML = contenidosInfo['premios'];
-
-        })();
-
-        function showInfo(department) {
-            document.querySelector(`#${department} `).classList.remove('hidden');
-            document.querySelector(`#${department}`).classList.add('open');
-            infoElement.classList.remove('close');
-            startParticles();
-        };
-        globalThis.showInfo = showInfo;
-
-        const prevCBtn = document.getElementById('prevC');
-        const nextCBtn = document.getElementById('nextC');
-
-        nextCBtn.addEventListener('click', () => {
-            clasesPageIndex = Math.min(clasesPageCount - 1, clasesPageIndex + 1);
-            scrollClasesPage(clasesPageIndex);
-        });
-        prevCBtn.addEventListener('click', () => {
-            clasesPageIndex = Math.max(0, clasesPageIndex - 1);
-            scrollClasesPage(clasesPageIndex);
-        });
-
-        // --- Particles background for info panel ---
-        let particleCanvas = null;
-        let particleCtx = null;
-        let particles = [];
-        let particleAnimId = null;
-        const PARTICLE_COUNT = 80;
-
-        function initParticles() {
-            particleCanvas = document.getElementById('particles-canvas');
-            if (!particleCanvas) return;
-            particleCtx = particleCanvas.getContext('2d');
-            resizeParticles();
-            const rect = particleCanvas.getBoundingClientRect();
-            const cw = Math.max(1, rect.width);
-            const ch = Math.max(1, rect.height);
-            particles = [];
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                particles.push({
-                    x: Math.random() * cw,
-                    y: Math.random() * ch,
-                    vx: (Math.random() - 0.5) * 0.6,
-                    vy: Math.random() * 0.6 + 0.2,
-                    r: Math.random() * 2 + 0.6,
-                    alpha: Math.random() * 0.6 + 0.15
-                });
-            }
-        }
-
-        function resizeParticles() {
-            if (!particleCanvas) return;
-            const ratio = window.devicePixelRatio || 1;
-            const w = Math.max(1, Math.floor(particleCanvas.clientWidth * ratio));
-            const h = Math.max(1, Math.floor(particleCanvas.clientHeight * ratio));
-            particleCanvas.width = w;
-            particleCanvas.height = h;
-            if (particleCtx) particleCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        }
-
-        function animateParticles() {
-            if (!particleCtx) return;
-            const cw = particleCanvas.clientWidth;
-            const ch = particleCanvas.clientHeight;
-            particleCtx.clearRect(0, 0, cw, ch);
-            for (const p of particles) {
-                p.x += p.vx;
-                p.y -= p.vy;
-                if (p.y < -20) {
-                    p.y = ch + 20;
-                    p.x = Math.random() * cw;
-                }
-                if (p.x < -30) p.x = cw + 30;
-                if (p.x > cw + 30) p.x = -30;
-
-                particleCtx.beginPath();
-                particleCtx.fillStyle = `rgba(212,175,55,${p.alpha})`;
-                particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                particleCtx.fill();
-            }
-            particleAnimId = requestAnimationFrame(animateParticles);
-        }
-
-        function startParticles() {
-            if (!particleCanvas) initParticles();
-            // ensure canvas sized to visible area
-            resizeParticles();
-            if (!particles || particles.length === 0) initParticles();
-            if (!particleAnimId) animateParticles();
-        }
-
-        function stopParticles() {
-            if (particleAnimId) {
-                cancelAnimationFrame(particleAnimId);
-                particleAnimId = null;
-            }
-            if (particleCtx && particleCanvas) particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-        }
-
-        window.addEventListener('resize', () => {
-            resizeParticles();
-        });
-
-        // Observe .info visibility (class changes) so particles start/stop when panel opens
-        if (infoElement) {
-            const mo = new MutationObserver(() => {
-                const isClosed = infoElement.classList.contains('close');
-                if (!isClosed) {
-                    // panel opened
-                    setTimeout(() => {
-                        startParticles();
-                    }, 60);
-                } else {
-                    stopParticles();
-                }
-            });
-            mo.observe(infoElement, { attributes: true, attributeFilter: ['class'] });
-        }
-
-    </script>
 </body>
 
 </html>

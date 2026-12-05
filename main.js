@@ -36,10 +36,6 @@ const starsMaterial = new THREE.PointsMaterial({
 const starField = new THREE.Points(starsGeometry, starsMaterial);
 scene.add(starField);
 
-const renderSound = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-renderSound.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderSound.domElement);
-
 // --- 2. GESTIÓN DE TEXTURAS Y PANTALLA DE CARGA ---
 const loadingScreen = document.getElementById('loading-screen');
 const progressText = document.getElementById('progress-text');
@@ -63,17 +59,13 @@ loadingManager.onLoad = () => {
 const loader = new THREE.TextureLoader(loadingManager);
 
 const texturaPiedra = loader.load('assets/textures/castle_wall_4k.jpg');
-const texturaMarmol = loader.load('assets/textures/marble_01_diff_1k.jpg');
-const texturaMaderaEscaleras = loader.load('assets/textures/wood_table_worn_1k.jpg');
 const texturaPuerta = loader.load('assets/textures/wood_planks_dirt_1k.jpg');
 
 // Configuración de repetición
-[texturaPiedra, texturaMarmol, texturaMaderaEscaleras, texturaPuerta].forEach(t => { 
+[texturaPiedra, texturaPuerta].forEach(t => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; 
 });
 
-texturaPiedra.repeat.set(4, 3);
-texturaMarmol.repeat.set(16, 1);
 texturaPuerta.repeat.set(1, 0.5);
 
 // --- 3. GEOMETRÍAS Y MATERIALES COMPARTIDOS (OPTIMIZACIÓN DE MEMORIA) ---
@@ -141,18 +133,7 @@ const matMarco = new THREE.MeshStandardMaterial({
     roughness: 0.85 
 });
 
-const geoMuro = new THREE.BoxGeometry(0.1, 2, 0.6);
-const matMuro = new THREE.MeshStandardMaterial({ map: texturaPiedra, roughness: 0.9 });
-
-const geoEscalon = new THREE.BoxGeometry(4, 0.1, 0.5); // Ajustar según diseño
-const matEscalon = new THREE.MeshStandardMaterial({ map: texturaMaderaEscaleras });
-
-texturaPiedra.wrapS = texturaPiedra.wrapT = THREE.RepeatWrapping;
 texturaPiedra.repeat.set(4, 1); // Ajusta según prefieras la densidad de la piedra
-
-// Recursos compartidos para las pasarelas
-const geoPasarela = new THREE.BoxGeometry(4, 0.1, 0.8);
-const matPasarela = new THREE.MeshStandardMaterial({ map: texturaMarmol, roughness: 0.7 });
 
 // Material para herrajes y bisagras de hierro forjado
 const matMetal = new THREE.MeshStandardMaterial({
@@ -212,7 +193,6 @@ function crearTexturaCartel(texto) {
     ctx.fillText(texto.toUpperCase(), 512, 128);
 
     const texture = new THREE.CanvasTexture(canvas);
-    texture.needsUpdate = true;
     return texture;
 }
 
@@ -224,25 +204,6 @@ const geoCartel = new THREE.BoxGeometry(0.95, 0.28, 0.03);
 // --- 4. INTERACCIÓN Y RAYCASTER ---
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
-
-function updateMouseCoords(event) {
-    mouse.x = (event.clientX / globalThis.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / globalThis.innerHeight) * 2 + 1;
-}
-
-globalThis.addEventListener('click', updateMouseCoords);
-globalThis.addEventListener('mousemove', updateMouseCoords);
-
-
-// --- INTERACCIÓN DE AUDIO (POLÍTICA DE NAVEGADORES) ---
-// Desbloquea el AudioContext del navegador con el primer clic del usuario
-window.addEventListener('click', () => {
-    if (listener.context && listener.context.state === 'suspended') {
-        listener.context.resume().then(() => {
-            console.log('Contexto de audio reanudado con éxito.');
-        });
-    }
-}, { once: true }); // Se ejecuta solo una vez
 
 // --- 5. BLOQUES Y PUERTAS GÓTICAS COMPLETAS (MARCO, BISAGRAS, MANIJAS, PANELES Y CARTELES SOBREPUESTOS) ---
 const a = 10, b = 5;
@@ -492,19 +453,15 @@ globalThis.addEventListener('click', (event) => {
     mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
     raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(bloques);
+    const intersects = raycaster.intersectObjects(bloques, false);
 
     if (intersects.length > 0) {
         const puertaClicada = intersects[0].object;
         const idPuerta = puertaClicada.userData.id;
 
-        const infoElement = document.querySelector('.info');
-        if (infoElement && globalThis.contenidosInfo && globalThis.contenidosInfo[idPuerta]) {
-            // Inyectamos el HTML correspondiente del array/objeto contenidosInfo
-            document.querySelector(`#${idPuerta}`).classList.remove('hidden');
-        document.querySelector(`#${idPuerta}`).classList.add('open');
-        infoElement.classList.remove('close');
-        }
+        document.dispatchEvent(new CustomEvent('department:open', {
+            detail: { id: idPuerta }
+        }));
     }
 });
 
@@ -515,7 +472,7 @@ globalThis.addEventListener('mousemove', (event) => {
 
 
     raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(bloques);
+    const intersects = raycaster.intersectObjects(bloques, false);
 
     // Si hay colisión, cursor pointer; si no, default 
     document.body.style.cursor = intersects.length > 0 ? 'pointer' : 'default';
@@ -558,14 +515,6 @@ function animate() {
 
     // Mantener la cámara enfocada en el punto de interés del escenario (origen Y=2)
     camera.lookAt(0, 2, 0);
-
-    // Raycasting optimizado (procesado una vez por frame cuando hay movimiento)
-    if (typeof necesitaRaycast !== 'undefined' && necesitaRaycast) {
-        raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(bloques, false);
-        document.body.style.cursor = intersects.length > 0 ? 'pointer' : 'default';
-        necesitaRaycast = false;
-    }
 
     renderer.render(scene, camera);
 }

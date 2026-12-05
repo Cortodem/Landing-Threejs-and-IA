@@ -14,6 +14,6 @@ Después visita <http://localhost:8000/>. También puedes abrir <http://localhos
 
 ## Hosting PHP
 
-Sube la carpeta del proyecto a la raíz pública del hosting (por ejemplo, `public_html`) y accede al dominio. Conserva `secciones.json` junto a `index.html` e `index.php`, además de la estructura de `assets/`, `main.js` y `style.css`; la página carga el JSON mediante una solicitud HTTP relativa.
+Sube la carpeta del proyecto a la raíz pública del hosting (por ejemplo, `public_html`) y accede al dominio. Conserva `secciones.json` junto a `index.html` e `index.php`, además de `main.js`, `ui.js`, `style.css` y la estructura de `assets/`; la página carga el JSON mediante una solicitud HTTP relativa.
 
 Three.js y GSAP se cargan desde CDN, así que el navegador necesita acceso a Internet para mostrar la experiencia 3D.
