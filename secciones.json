@@ -134,24 +134,32 @@
   ],
   "premios": [
     {
-      "img": "https://i.imgur.com/1nSLN35.jpg",
-      "nombre": "Elisabeth Walker",
-      "user": "303"
+      "casa": "Gryffindor",
+      "imgCasa": "https://i.imgur.com/1nSLN35.jpg",
+      "user": "70",
+      "nombre": "Jonathan Sunday",
+      "imgUser": "https://i.imgur.com/FubVQgL.png"
     },
     {
-      "img": "https://i.imgur.com/8qh5m1Q.jpg",
-      "nombre": "Elián Idriswenjellu",
-      "user": "107"
+      "casa": "Hufflepuff",
+      "imgCasa": "https://i.imgur.com/8qh5m1Q.jpg",
+      "user": "1",
+      "nombre": "Vacante",
+      "imgUser": "https://i.imgur.com/mCm24vu.png"
     },
     {
-      "img": "https://i.imgur.com/8jUIPFK.jpg",
-      "nombre": "Victoria DeLacourt",
-      "user": "122"
+      "casa": "Ravenclaw",
+      "imgCasa": "https://i.imgur.com/8jUIPFK.jpg",
+      "user": "1",
+      "nombre": "Vacante",
+      "imgUser": "https://i.imgur.com/gK0l7sD.png"
     },
     {
-      "img": "https://i.imgur.com/JMfkre8.jpg",
-      "nombre": "Ivar Solheim",
-      "user": "69"
+      "casa": "Slytherin",
+      "imgCasa": "https://i.imgur.com/JMfkre8.jpg",
+      "user": "393",
+      "nombre": "Caspian Phantomhive",
+      "imgUser": "https://i.imgur.com/C7MKSAp.png"
     }
   ]
 }
