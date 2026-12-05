@@ -519,7 +519,7 @@ globalThis.addEventListener('click', (event) => {
         const idPuerta = puertaClicada.userData.id;
 
         const infoElement = document.querySelector('.info');
-        if (infoElement && contenidosInfo[idPuerta]) {
+        if (infoElement && globalThis.contenidosInfo && globalThis.contenidosInfo[idPuerta]) {
             // Inyectamos el HTML correspondiente del array/objeto contenidosInfo
             document.querySelector(`#${idPuerta}`).classList.remove('hidden');
         document.querySelector(`#${idPuerta}`).classList.add('open');

@@ -56,7 +56,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script type="module" src="main.js"></script>
-    <script>
+    <script type="module">
+        const respuestaSecciones = await fetch('./secciones.json');
+        if (!respuestaSecciones.ok) {
+            throw new Error(`No se pudo cargar secciones.json: ${respuestaSecciones.status}`);
+        }
+        const {
+            clases: infoClases,
+            personal: infoPersonal,
+            jefes: infoJefes,
+            premios: infoPremios
+        } = await respuestaSecciones.json();
+
         // Mover scroll al objeto más cercano considerando la posición actual de la cámara
         globalThis.irAObjeto = (id) => {
             console.log("irAObjeto ejecutado con id: " + id);
@@ -97,165 +108,13 @@
             });
         };
 
-        let infoClases = [{
-            'nombre': 'Magnus Greengrass',
-            'asignatura': 'Cuidado Criaturas Mágicas',
-            'img': 'https://i.imgur.com/6KkADzB.png',
-            'clase': 'Nundu',
-            'claseLink': 'https://harrypotterhead.com/foro/c-criaturas-magicas/c-criaturas-magicas-nundu-todos-los-cursos/'
-        },
-        {
-            'nombre': 'Jin Kleverk',
-            'asignatura': 'Defensa Artes Oscuras',
-            'img': 'https://i.imgur.com/PpulvDC.png',
-            'clase': 'Cabras Satánicas',
-            'claseLink': 'https://harrypotterhead.com/foro/defensa-contra-artes-oscuras/dcao-cabras-satanicas-todos-los-cursos/'
-        },
-        {
-            'nombre': 'Jakob Bergström',
-            'asignatura': 'Encantamientos',
-            'img': 'https://i.imgur.com/SqU6Ceg.png',
-            'clase': 'Dementia-Obliviate',
-            'claseLink': 'https://harrypotterhead.com/foro/encantamientos/encantamientosdementia-obliviate-todos-los-cursos/'
-        },
-        {
-            'nombre': 'Fae Dalarce',
-            'asignatura': 'Herbología ',
-            'img': 'https://i.imgur.com/7JCEOi1.png',
-            'clase': 'La Luz entre Las Ruinas',
-            'claseLink': 'https://harrypotterhead.com/foro/herbologia/herbologia-la-luz-entre-las-ruinas-todos-los-cursos/'
-        },
-        {
-            'nombre': 'Alya Rosier',
-            'asignatura': 'Historia de la Magia',
-            'img': 'https://i.imgur.com/uVzwkVO.png',
-            'clase': 'Heka. El poder de la Palabra.',
-            'claseLink': 'https://harrypotterhead.com/foro/historia-de-la-magia/historia-de-la-magia-heka-el-poder-de-la-palabra-todos-los-anos/'
-        },
-        {
-            'nombre': 'Éferon Cabane',
-            'asignatura': 'Pociones',
-            'img': 'https://i.imgur.com/q6v6gNA.png',
-            'clase': 'Calma y Paz',
-            'claseLink': 'https://harrypotterhead.com/foro/historia-de-la-magia/historia-de-la-magia-heka-el-poder-de-la-palabra-todos-los-anos/'
-        },
-        {
-            'nombre': 'Danya Dervishi',
-            'asignatura': 'Runas Antiguas',
-            'img': 'https://i.imgur.com/A2l4PBC.png',
-            'clase': 'Una deuda con el destino',
-            'claseLink': 'https://harrypotterhead.com/foro/runas-antiguas/runas-antiguas-una-deuda-con-el-destino-todos-los-cursos'
-        },
-        {
-            'nombre': 'Dante Kagehara',
-            'asignatura': 'Transformaciones',
-            'img': 'https://i.imgur.com/580KRp2.png',
-            'clase': 'Conexión Natural',
-            'claseLink': 'https://harrypotterhead.com/foro/transformaciones/transformaciones-conexion-natural/'
-        },
-        {
-            'nombre': 'Dorian Grindelwald',
-            'asignatura': 'Vuelo',
-            'img': 'https://i.imgur.com/6YqCQsz.png',
-            'clase': 'El rescate de las estrellas',
-            'claseLink': 'https://harrypotterhead.com/foro/vuelo/el-rescate-de-las-estrellas-todos-los-cursos/'
-        }];
-        
-        let infoPersonal = [{
-            'nombre': 'Jin Kleverk',
-            'cargo': 'Director',
-            'user': '637',
-            'imagen': 'https://i.imgur.com/4HPxf0S.png',
-        },
-        {
-            'nombre': 'Danya Dervishi',
-            'cargo': 'Vicedirectora',
-            'user': '637',
-            'imagen': 'https://i.imgur.com/talFRul.png',
-        },
-        {
-            'nombre': 'Vacante',
-            'cargo': 'Jefe de sanación',
-            'user': '1',
-            'imagen': 'https://i.imgur.com/3S6lEnU.png',
-        },
-        {
-            'nombre': 'Meredith G. Marlowe',
-            'cargo': 'Bibliotecaria',
-            'user': '88',
-            'imagen': 'https://i.imgur.com/G7vHhXq.png',
-        },
-        {
-            'nombre': 'Willow J. Wilderose',
-            'cargo': 'Guardabosques',
-            'user': '46',
-            'imagen': 'https://i.imgur.com/QkR7eE8.png',
-        },
-        {
-            'nombre': 'Alan S. Feehily',
-            'cargo': 'Celadora',
-            'user': '71',
-            'imagen': 'https://i.imgur.com/4BJDt5Q.png',
-        },];
-
-        let infoJefes = [
-            {
-                'casa': 'Gryffindor',
-                'imgCasa': 'https://i.imgur.com/1nSLN35.jpg',
-                'user': '35',
-                'nombre': 'Éfrone Cabane',
-                'imgUser': 'https://i.imgur.com/TLqSeQw.png'
-            },
-            {
-                'casa': 'Hufflepuff',
-                'imgCasa': 'https://i.imgur.com/8qh5m1Q.jpg',
-                'user': '637',
-                'nombre': 'Danya Dervishi',
-                'imgUser': 'https://i.imgur.com/LvvANQS.png'
-            },
-            {
-                'casa': 'Ravenclaw',
-                'imgCasa': 'https://i.imgur.com/8jUIPFK.jpg',
-                'user': '47',
-                'nombre': 'Fae Dalarce',
-                'imgUser': 'https://i.imgur.com/irsYgaT.png'
-            },
-            {
-                'casa': 'Slytherin',
-                'imgCasa': 'https://i.imgur.com/JMfkre8.jpg',
-                'user': '29',
-                'nombre': 'Magnus Greengrass',
-                'imgUser': 'https://i.imgur.com/l70XCGw.png'
-            }];
-
-        let infoPremios = [
-            {
-                'imagen': 'https://i.imgur.com/1nSLN35.jpg',
-                'nombre': 'Elisabeth Walker',
-                'user': '303'
-            },
-            {
-                'imagen': 'https://i.imgur.com/8qh5m1Q.jpg',
-                'nombre': 'Elián Idriswenjellu',
-                'user': '107'
-            },
-            {
-                'imagen': 'https://i.imgur.com/8jUIPFK.jpg',
-                'nombre': 'Victoria DeLacourt',
-                'user': '122'
-            },
-            {
-                'imagen': 'https://i.imgur.com/JMfkre8.jpg',
-                'nombre': 'Ivar Solheim',
-                'user': '69'
-            }];
-
         let contenidosInfo = {
             'clases': ``,
             'personal': ``,
             'jefes': ``,
             'premios': ``
         };
+        globalThis.contenidosInfo = contenidosInfo;
 
         let currentSlideClases = 0;
         let currentSlidePersonal = 0;
@@ -305,6 +164,7 @@
                 stopParticles();
             }
         };
+        globalThis.closeInfo = closeInfo;
 
         (function writeInfo() {
             contenidosInfo.clases = `<section>
@@ -325,7 +185,7 @@
                                     <img src="${clase.img}" />
                                 </div>
                             </div>
-                            <h2><span>${clase.nombre}</span><strong>${clase.asignatura}<img src="https://i.imgur.com/X6h7n1u.gif"/></strong></h2>
+                            <h2><span>${clase.nombre}</span><strong>${clase.asignatura}<img src="${clase.img}"/></strong></h2>
                             <a>
                                 <i></i>
                             </a>
@@ -360,7 +220,7 @@
             infoPersonal.forEach(personal => {
                 contenidosInfo.personal += `<div>
                     <article class="card">
-                        <img src="${personal.imagen}" alt="${personal.nombre}" />
+                        <img src="${personal.img}" alt="${personal.nombre}" />
                         <h2>
                             <span>${personal.cargo}</span>
                             <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${personal.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${personal.nombre}</a>
@@ -385,8 +245,8 @@
                     <section class="jefes-grid">`;
 
             infoJefes.forEach(jefe => {
-                contenidosInfo.jefes += `<article class="card jefe-card">
-                    <img src="${jefe.imgCasa}" alt="Casa ${jefe.casa}" />
+                contenidosInfo.jefes += `<article class="card jefe-card" style="background-image: linear-gradient(rgba(20, 22, 26, 0.68), rgba(14, 15, 18, 0.88)), url('${jefe.imgCasa}'); background-size: cover; background-position: center;">
+                    <img src="${jefe.imgUser}" alt="Casa ${jefe.nombre}" />
                     <h2>
                         <span>${jefe.casa}</span>
                         <a href="https://harrypotterhead.com/foro/index.php?action=profile;u=${jefe.user}" title="Perfil" target="_blank" rel="noopener noreferrer">${jefe.nombre}</a>
@@ -441,6 +301,7 @@
             infoElement.classList.remove('close');
             startParticles();
         };
+        globalThis.showInfo = showInfo;
 
         const prevCBtn = document.getElementById('prevC');
         const nextCBtn = document.getElementById('nextC');
