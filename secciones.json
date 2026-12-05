@@ -134,22 +134,22 @@
   ],
   "premios": [
     {
-      "imagen": "https://i.imgur.com/1nSLN35.jpg",
+      "img": "https://i.imgur.com/1nSLN35.jpg",
       "nombre": "Elisabeth Walker",
       "user": "303"
     },
     {
-      "imagen": "https://i.imgur.com/8qh5m1Q.jpg",
+      "img": "https://i.imgur.com/8qh5m1Q.jpg",
       "nombre": "Elián Idriswenjellu",
       "user": "107"
     },
     {
-      "imagen": "https://i.imgur.com/8jUIPFK.jpg",
+      "img": "https://i.imgur.com/8jUIPFK.jpg",
       "nombre": "Victoria DeLacourt",
       "user": "122"
     },
     {
-      "imagen": "https://i.imgur.com/JMfkre8.jpg",
+      "img": "https://i.imgur.com/JMfkre8.jpg",
       "nombre": "Ivar Solheim",
       "user": "69"
     }
